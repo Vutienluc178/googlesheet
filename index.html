@@ -1,0 +1,239 @@
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Tạo Prompt cho Google Sheets WebApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .form-section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgb(59 130 246 / 0.3);
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+        }
+        input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.75rem;
+            border-radius: 0.25rem;
+            border-color: #d1d5db;
+        }
+        button {
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        #output-container {
+            position: relative;
+        }
+        #copy-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 p-4 sm:p-6 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">📝 Trình tạo Prompt Chuẩn</h1>
+            <p class="mt-2 text-lg text-gray-600">Dành cho dự án Google Sheets + WebApp</p>
+        </header>
+
+        <main>
+            <!-- Sektion für die Eingabe von App-Details -->
+            <div class="form-section">
+                <h2>1. Thông tin Ứng dụng</h2>
+                <div>
+                    <label for="appName">Tên ứng dụng của bạn:</label>
+                    <input type="text" id="appName" placeholder="Ví dụ: App Quản lý Kho hàng" required>
+                </div>
+                <div class="mt-6">
+                    <label for="appDesc">Mô tả ngắn gọn mục tiêu chính của ứng dụng:</label>
+                    <textarea id="appDesc" rows="3" placeholder="Ví dụ: Giúp quản lý nhập, xuất, tồn kho sản phẩm một cách trực quan trên giao diện web, dữ liệu lưu tại Google Sheets."></textarea>
+                </div>
+            </div>
+
+            <!-- Sektion für die Definition der Google Sheet-Struktur -->
+            <div class="form-section">
+                <h2>2. Cấu trúc Google Sheet</h2>
+                <label for="sheetStructure">Nhập tên các cột, mỗi cột cách nhau bởi dấu phẩy (,):</label>
+                <textarea id="sheetStructure" rows="4" placeholder="Ví dụ: ID Sản phẩm, Tên Sản phẩm, Số lượng, Đơn vị, Ngày nhập, Ghi chú"></textarea>
+                <p class="text-sm text-gray-500 mt-2">Công cụ sẽ tự động tạo một cấu trúc bảng mẫu dựa trên các tiêu đề cột này.</p>
+            </div>
+
+            <!-- Sektion für die Auswahl von WebApp-Funktionen -->
+            <div class="form-section">
+                <h2>3. Chức năng WebApp</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>Chức năng cơ bản:</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="funcAdd" checked>Thêm dữ liệu mới</label>
+                            <label><input type="checkbox" id="funcEdit" checked>Sửa dữ liệu hiện có</label>
+                            <label><input type="checkbox" id="funcDelete" checked>Xóa dữ liệu</label>
+                            <label><input type="checkbox" id="funcFilter" checked>Lọc/Tìm kiếm dữ liệu</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label>Chức năng xuất báo cáo:</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="funcPdf">Xuất ra file PDF</label>
+                            <label><input type="checkbox" id="funcDocs">Xuất ra Google Docs</label>
+                        </div>
+                    </div>
+                </div>
+                 <div class="mt-6">
+                    <label for="advancedFeatures">Các tính năng nâng cao hoặc yêu cầu đặc biệt khác:</label>
+                    <textarea id="advancedFeatures" rows="3" placeholder="Ví dụ: Trigger tự động gửi email mỗi khi có đơn hàng mới. Phân quyền người dùng (admin, user). Giao diện có dashboard biểu đồ..."></textarea>
+                </div>
+            </div>
+
+            <div class="text-center my-8">
+                <button id="generateBtn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-blue-700">
+                    🚀 Tạo Prompt Ngay!
+                </button>
+            </div>
+
+            <!-- Ausgabebereich für den generierten Prompt -->
+            <div id="output-container" class="form-section hidden">
+                <h2>🎉 Prompt của bạn đã sẵn sàng!</h2>
+                 <button id="copy-btn" class="bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300">
+                    Sao chép
+                </button>
+                <pre id="promptOutput" class="bg-gray-100 p-4 rounded-lg whitespace-pre-wrap text-sm overflow-x-auto"></pre>
+                <p id="copy-success" class="text-green-600 font-semibold mt-4 text-center hidden">Đã sao chép vào clipboard!</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const outputContainer = document.getElementById('output-container');
+        const promptOutput = document.getElementById('promptOutput');
+        const copyBtn = document.getElementById('copy-btn');
+        const copySuccess = document.getElementById('copy-success');
+
+        // Funktion zum Erstellen des Prompts
+        const generatePrompt = () => {
+            // Werte aus den Formularfeldern abrufen
+            const appName = document.getElementById('appName').value.trim() || "App Google Sheets + WebApp";
+            const appDesc = document.getElementById('appDesc').value.trim();
+            const sheetStructure = document.getElementById('sheetStructure').value.trim();
+            
+            // Funktionen sammeln
+            let mainFunctions = [];
+            if (document.getElementById('funcAdd').checked) mainFunctions.push("Thêm dữ liệu");
+            if (document.getElementById('funcEdit').checked) mainFunctions.push("Sửa dữ liệu");
+            if (document.getElementById('funcDelete').checked) mainFunctions.push("Xóa dữ liệu");
+            if (document.getElementById('funcFilter').checked) mainFunctions.push("Lọc/Tìm kiếm dữ liệu");
+
+            let exportFunctions = [];
+            if (document.getElementById('funcPdf').checked) exportFunctions.push("Xuất báo cáo ra PDF");
+            if (document.getElementById('funcDocs').checked) exportFunctions.push("Xuất báo cáo ra Google Docs");
+            
+            const advancedFeatures = document.getElementById('advancedFeatures').value.trim();
+
+            // Prompt-Struktur aufbauen
+            let prompt = `
+# VAI TRÒ
+Bạn là một lập trình viên Google Apps Script/WebApp xuất sắc, có 20 năm kinh nghiệm, luôn viết code đúng chuẩn, rõ ràng, dễ bảo trì.
+
+# NGỮ CẢNH
+Tôi muốn xây dựng một ứng dụng WebApp có tên "${appName}" để kết nối với Google Sheets.
+Mục tiêu: ${appDesc || "Quản lý dữ liệu hiệu quả với giao diện web thân thiện."}
+Ứng dụng cần tách bạch 4 phần:
+1. Code.gs (server-side, xử lý dữ liệu, kết nối Google Sheets)
+2. index.html (giao diện chính)
+3. script.js (xử lý sự kiện, gọi hàm server bằng google.script.run)
+4. style.css (trang trí giao diện đẹp, responsive)
+
+# YÊU CẦU
+1. Tạo cấu trúc Google Sheet mẫu với các cột sau:
+   - ${sheetStructure ? sheetStructure.split(',').map(s => s.trim()).join('\n   - ') : "ID, Tên, Mô tả, Ngày tạo"}
+   
+2. Viết code setup menu tùy chỉnh trong Google Sheets để mở WebApp.
+
+3. Code WebApp có các chức năng chính:
+   - Hàm doGet() chuẩn để load giao diện index.html.
+   - Kết nối tới Google Sheet đã tạo như một database.
+   - Chức năng cơ bản: ${mainFunctions.length > 0 ? mainFunctions.join(', ') : 'Không có'}.
+   ${exportFunctions.length > 0 ? `   - Chức năng xuất báo cáo: ${exportFunctions.join(', ')}.` : ''}
+   ${advancedFeatures ? `   - Yêu cầu nâng cao: ${advancedFeatures}` : ''}
+   
+4. Code phải có **comment tiếng Việt**, giải thích ngắn gọn, rõ ràng.
+
+5. Trình bày kết quả dưới dạng **đầy đủ 4 file riêng biệt** (Code.gs, index.html, script.js, style.css).
+
+6. Đề xuất thêm các tính năng hữu ích khác nếu có thể.
+
+# ĐẦU RA
+- Cung cấp code hoàn chỉnh cho từng file.
+- Có hướng dẫn ngắn gọn cách triển khai: copy code vào các file tương ứng trong dự án Apps Script, và cách deploy WebApp lần đầu.
+- Đảm bảo code chạy ổn định ngay khi được dán vào một dự án Google Apps Script mới.
+`;
+
+            promptOutput.textContent = prompt.trim();
+            outputContainer.classList.remove('hidden');
+            outputContainer.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Funktion zum Kopieren des Inhalts in die Zwischenablage
+        const copyToClipboard = () => {
+            const textToCopy = promptOutput.textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copySuccess.classList.remove('hidden');
+                setTimeout(() => {
+                    copySuccess.classList.add('hidden');
+                }, 2000);
+            }).catch(err => {
+                console.error('Không thể sao chép: ', err);
+            });
+        };
+
+        generateBtn.addEventListener('click', generatePrompt);
+        copyBtn.addEventListener('click', copyToClipboard);
+    </script>
+</body>
+</html>
